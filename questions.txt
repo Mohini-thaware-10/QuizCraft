@@ -1,0 +1,12 @@
+What is Python?|Programming language
+Which keyword defines a function?|def
+Which function displays output on the screen?|print
+What symbol starts a comment in Python?|#
+What data type is the number 42?|int
+What data type is the value "hello"?|str
+Which keyword runs a loop while a condition is true?|while
+Which keyword sends a value back from a function?|return
+What operator adds two numbers together?|+
+Which keyword is used to bring a module into a program?|import
+What method adds an item to the end of a list?|append
+Which function gives the number of items in a list?|len
