@@ -8,8 +8,13 @@ PROGRESS_FILE = os.path.join(BASE_DIR, "progress.json")
 
 
 def save_progress(progress, filename=PROGRESS_FILE):
-    with open(filename, "w", encoding="utf-8") as file:
-        json.dump(progress, file, indent=4)
+    try:
+        with open(filename, "w", encoding="utf-8") as file:
+            json.dump(progress, file, indent=4)
+        return True
+    except OSError as error:
+        print("Error: Could not save " + filename + ". " + str(error))
+        return False
 
 
 def load_decks(filename=DECKS_FILE):
@@ -87,13 +92,13 @@ def save_result(player_name, result, filename=PROGRESS_FILE):
 
     deck_name = clean_name(result.get("deck"))
     if not clean_name(player_name) or not deck_name:
-        return progress
+        return False
 
     try:
         score = int(result.get("score", 0))
         total = int(result.get("total", 0))
     except (TypeError, ValueError):
-        return progress
+        return False
 
     deck_stats = player_progress.get(deck_name, {})
     if not isinstance(deck_stats, dict):
@@ -122,11 +127,19 @@ def save_result(player_name, result, filename=PROGRESS_FILE):
     deck_stats["best_percentage"] = round(best_percentage, 2)
     deck_stats["last_played"] = result.get("date", "")
 
-    save_progress(progress, filename)
-    return progress
+    return save_progress(progress, filename)
 
 
 def clean_name(value):
     if value is None:
         return ""
     return " ".join(str(value).split())
+
+def save_decks(decks, filename=DECKS_FILE):
+    try:
+        with open(filename, "w", encoding="utf-8") as file:
+            json.dump(decks, file, indent=4)
+        return True
+    except OSError as error:
+        print("Error: Could not save " + filename + ". " + str(error))
+        return False

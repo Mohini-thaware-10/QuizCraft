@@ -1,10 +1,10 @@
-# QuizCraft
+﻿# QuizCraft
 
-QuizCraft is a beginner-friendly terminal quiz game built in Python. Week 1 used a simple text file with typed-answer questions. Week 2 adds JSON decks, Python classes, multiple-choice questions, player names, and saved progress.
+QuizCraft is a beginner-friendly terminal quiz game built in Python. It includes local JSON decks, saved player progress, and an optional online quiz mode powered by the Open Trivia Database.
 
 ## Features
 
-- Two ready-to-play decks: Python and DSA
+- Two ready-to-play local decks: Python and DSA
 - At least five questions in each deck
 - Typed answers and multiple-choice questions
 - Typed answers ignore letter case and extra spaces
@@ -14,15 +14,19 @@ QuizCraft is a beginner-friendly terminal quiz game built in Python. Week 1 used
 - Progress is saved separately for every player
 - Statistics are available after closing and reopening the program
 - Each deck shows number of attempts, best score, and best score percentage
-- Missing JSON files are handled without crashing
+- Online quiz mode fetches multiple-choice questions from OpenTDB
+- Online mode supports Easy, Medium, and Hard difficulty
+- If the API is unavailable, the app shows a friendly message and returns to the menu
+- After a successful online quiz, you can save the fetched questions as a local deck
 
 ## Technologies Used
 
 - Python 3
+- `requests` for API calls
 - `json` for reading decks and saving progress
+- `html` for decoding HTML entities from API questions
 - `datetime` for recording the date and time of each quiz
-- `random` for shuffling questions
-- Python standard library only; no external packages are needed
+- `random` for shuffling questions and answer choices
 
 ## Project Structure
 
@@ -31,21 +35,95 @@ QuizCraft/
 ├── main.py
 ├── models.py
 ├── storage.py
+├── api.py
 ├── decks.json
 ├── progress.json
+├── requirements.txt
 ├── questions.txt
 └── README.md
 ```
 
 File details:
 
-- `main.py`: starts the program, asks for the player name, shows the menu, handles choices, and displays statistics.
+- `main.py`: starts the program, shows the menu, runs local and online quizzes, and displays statistics.
 - `models.py`: contains the `Question`, `Deck`, and `QuizSession` classes.
-- `storage.py`: loads decks, loads progress, and saves results for the correct player.
-- `decks.json`: stores the Python and DSA decks.
-- `progress.json`: stores saved player progress. It is created automatically if it is missing.
-- `questions.txt`: the Week 1 question file. It is kept for reference but is not used by Week 2.
+- `storage.py`: loads/saves decks and player progress.
+- `api.py`: fetches and converts Open Trivia Database questions into `Question` objects.
+- `decks.json`: stores local decks (and any saved online decks).
+- `progress.json`: stores saved player progress. It is created automatically if missing.
+- `requirements.txt`: Python dependencies (`requests`).
+- `questions.txt`: the Week 1 question file, kept for reference.
 - `README.md`: project documentation.
+
+## Installation
+
+1. Make sure Python 3 is installed.
+2. Open a terminal inside the `QuizCraft` folder.
+3. Install dependencies:
+
+```
+python -m pip install -r requirements.txt
+```
+
+If your system uses `python3`, run:
+
+```
+python3 -m pip install -r requirements.txt
+```
+
+## How to Run
+
+Open a terminal inside the `QuizCraft` folder and run:
+
+```
+python main.py
+```
+
+If your system uses `python3`, run:
+
+```
+python3 main.py
+```
+
+## How to Play (Local Decks)
+
+1. Enter your player name.
+2. Choose `1. Choose deck and play quiz`.
+3. Pick a local deck (Python or DSA).
+4. Answer each question.
+5. Your result is saved to `progress.json`.
+
+## How to Play Online
+
+1. Enter your player name.
+2. Choose `2. Play online quiz`.
+3. Enter the number of questions (5 to 10).
+4. Choose a difficulty:
+   - Easy
+   - Medium
+   - Hard
+5. QuizCraft fetches questions from OpenTDB (`https://opentdb.com/api.php`) and runs them with the same quiz engine.
+6. Your result is saved to `progress.json`.
+
+### Save Online Questions as a Deck
+
+After a successful online quiz, QuizCraft asks:
+
+```
+Would you like to save these questions as a new deck? (y/n)
+```
+
+If you choose `y`:
+- Enter a deck name.
+- The questions are saved into `decks.json` in the same format as existing local decks.
+- The new deck appears in the local deck list next time you play (and immediately in the current session).
+
+## Offline / API Error Fallback
+
+If there is no internet connection, the API times out, returns an error, or returns unexpected data:
+- QuizCraft shows a clear, friendly message.
+- The app does not crash.
+- You are returned to the main menu so you can play local decks.
 
 ## Progress Format
 
@@ -67,81 +145,16 @@ Progress is stored under a `players` section. Each player has separate statistic
 }
 ```
 
-When a quiz finishes, the program loads the current `progress.json`, changes only the current player's deck statistics, and writes the full file back. This preserves progress for all other players.
-
-## How to Run
-
-Open a terminal inside the `QuizCraft` folder and run:
-
-```
-python main.py
-```
-
-If your system uses `python3`, run:
-
-```
-python3 main.py
-```
-
-## Example Menu
-
-```
-Welcome to QuizCraft!
-Enter your name: Aisha
-
---- Main Menu ---
-1. Choose deck and play quiz
-2. View my stats
-3. Quit
-Choose an option (1-3):
-```
-
-Choosing option 1 shows the decks:
-
-```
-Available decks:
-1. Python (5 questions)
-2. DSA (5 questions)
-Choose a deck number:
-```
-
-A multiple-choice question is displayed like this:
-
-```
-Question 2: Which data type is created by the value 42?
-A) str
-B) int
-C) list
-D) bool
-Your answer (A-D):
-```
-
-Choosing option 2 from the main menu displays statistics for every deck:
-
-```
---- My Statistics ---
-Player: Aisha
-
-Deck: Python
-Number of attempts: 1
-Best score: 4/5
-Best score percentage: 80.0%
-
-Deck: DSA
-Number of attempts: 0
-Best score: 0/0
-Best score percentage: 0.0%
-```
-
 ## Basic Testing Checklist
 
-You can confirm the Week 2 features by trying these steps:
+You can confirm the main features by trying these steps:
 
 1. Start the program and leave the player name empty; it should ask again.
 2. Enter an invalid menu choice such as `9`; it should ask again.
-3. Play the Python deck and answer typed questions with extra spaces and different letter case.
+3. Play a local deck and answer typed questions with extra spaces and different letter case.
 4. Answer MCQs with A, B, C, and D; enter an invalid option such as `E` first to see the retry message.
-5. Choose option 2 to view saved statistics.
-6. Quit and restart the program with the same name; the statistics should still be there.
-7. Restart with a different name; that player should start with zero attempts.
-8. Delete `progress.json`, start the program, and view stats; the file is created again automatically.
+5. Play an online quiz (5 or 10 questions) on Easy/Medium/Hard (requires internet).
+6. After an online quiz, choose to save the deck and confirm it appears in option 1.
+7. Disconnect internet (or simulate a timeout) and try Online Quiz; the app should show a friendly message and not crash.
+8. Quit and restart the program with the same name; statistics should still be there.
+9. Restart with a different name; that player should start with zero attempts.
