@@ -1,115 +1,144 @@
-import random
+from models import Deck, QuizSession
+from storage import get_player_progress, load_decks, save_result
 
 
-def load_questions(path):
-    questions = []
+def get_player_name():
+    while True:
+        name = input("Enter your name: ").strip()
 
-    try:
-        with open(path, "r", encoding="utf-8") as file:
-            for line in file:
-                line = line.strip()
+        if name:
+            return " ".join(name.split())
 
-                if line == "":
-                    continue
-
-                parts = line.split("|")
-
-                if len(parts) != 2:
-                    print("Skipping invalid line: " + line)
-                    continue
-
-                question = parts[0].strip()
-                answer = parts[1].strip()
-
-                if question == "" or answer == "":
-                    print("Skipping invalid line: " + line)
-                    continue
-
-                new_question = {"question": question, "answer": answer}
-                questions.append(new_question)
-    except FileNotFoundError:
-        print("Error: Could not find the file " + path + ".")
-
-    return questions
+        print("Player name cannot be empty. Please try again.")
 
 
-def ask_question(q):
-    print("\n" + q["question"])
-    user_answer = input("Your answer: ")
+def build_decks(deck_data):
+    decks = []
 
-    if user_answer.strip().lower() == q["answer"].strip().lower():
-        print("Correct!")
-        return True
+    for data in deck_data:
+        if not isinstance(data, dict):
+            print("Skipping invalid deck data.")
+            continue
 
-    print("Incorrect.")
-    return False
+        name = str(data.get("name", "")).strip()
+        questions = data.get("questions")
+
+        if not name or not isinstance(questions, list):
+            print("Skipping deck with an invalid name or question list.")
+            continue
+
+        deck = Deck(name, questions)
+        if not deck.questions:
+            print("Skipping deck with no valid questions: " + name)
+            continue
+
+        decks.append(deck)
+
+    return decks
 
 
-def play_quiz(questions):
-    random.shuffle(questions)
-    total_questions = len(questions)
-
-    print("\nThere are " + str(total_questions) + " questions available.")
+def choose_deck(decks):
+    print("\nAvailable decks:")
+    for number, deck in enumerate(decks, start=1):
+        print(str(number) + ". " + deck.name + " (" + str(len(deck.questions)) + " questions)")
 
     while True:
-        entered_number = input(
-            "How many questions do you want to attempt? (1-" + str(total_questions) + "): "
-        ).strip()
+        choice = input("Choose a deck number: ").strip()
 
-        if entered_number.isdigit():
-            number_to_ask = int(entered_number)
-            if 1 <= number_to_ask <= total_questions:
-                break
+        if choice.isdigit():
+            deck_number = int(choice)
+            if 1 <= deck_number <= len(decks):
+                return decks[deck_number - 1]
 
-        print("Please enter a whole number between 1 and " + str(total_questions) + ".")
+        print("Invalid deck selection. Please enter a number from 1 to " + str(len(decks)) + ".")
 
-    score = 0
-    incorrect_questions = []
 
-    for question in questions[:number_to_ask]:
-        if ask_question(question):
-            score = score + 1
-        else:
-            incorrect_questions.append(question)
+def to_int(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
 
-    percentage = (score / number_to_ask) * 100
 
-    print("\n--- Quiz Results ---")
-    print("Questions attempted: " + str(number_to_ask))
-    print("Score: " + str(score) + "/" + str(number_to_ask))
-    print("Percentage: " + str(round(percentage, 2)) + "%")
+def to_float(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
 
-    if len(incorrect_questions) == 0:
-        print("Great job! All answers were correct.")
-    else:
-        print("\nIncorrect answers:")
-        for question in incorrect_questions:
-            print("- " + question["question"])
-            print("  Correct answer: " + question["answer"])
+
+def view_stats(player_name, decks):
+    player_progress = get_player_progress(player_name)
+
+    print("\n--- My Statistics ---")
+    print("Player: " + player_name)
+
+    if not decks:
+        print("No decks are available.")
+        return
+
+    for deck in decks:
+        stats = player_progress.get(deck.name, {})
+        if not isinstance(stats, dict):
+            stats = {}
+
+        attempts = to_int(stats.get("attempts", 0))
+        best_score = to_int(stats.get("best_score", 0))
+        best_total = to_int(stats.get("best_total", 0))
+        best_percentage = to_float(stats.get("best_percentage", 0.0))
+
+        score_text = str(best_score)
+        if best_total > 0:
+            score_text = score_text + "/" + str(best_total)
+
+        print("\nDeck: " + deck.name)
+        print("Number of attempts: " + str(attempts))
+        print("Best score: " + score_text)
+        print("Best score percentage: " + str(round(best_percentage, 2)) + "%")
+
+
+def play_one_quiz(decks, player_name):
+    deck = choose_deck(decks)
+    session = QuizSession(deck)
+    result = session.run()
+
+    if result["total"] > 0:
+        save_result(player_name, result)
+        print("Progress saved.")
+
+
+def show_menu():
+    print("\n--- Main Menu ---")
+    print("1. Choose deck and play quiz")
+    print("2. View my stats")
+    print("3. Quit")
 
 
 def main():
     print("Welcome to QuizCraft!")
+    player_name = get_player_name()
+    decks = build_decks(load_decks())
 
     while True:
-        questions = load_questions("questions.txt")
+        show_menu()
+        choice = input("Choose an option (1-3): ").strip()
 
-        if len(questions) == 0:
+        if choice == "1":
+            if decks:
+                play_one_quiz(decks, player_name)
+            else:
+                print("No decks are available. Check decks.json.")
+        elif choice == "2":
+            view_stats(player_name, decks)
+        elif choice == "3":
+            print("Thanks for playing QuizCraft. Goodbye!")
             break
-
-        play_quiz(questions)
-
-        play_again = input("\nPlay again? (y/n): ").strip().lower()
-
-        while play_again != "y" and play_again != "n":
-            print("Please enter y or n.")
-            play_again = input("Play again? (y/n): ").strip().lower()
-
-        if play_again == "n":
-            break
-
-    print("Thanks for playing QuizCraft. Goodbye!")
+        else:
+            print("Invalid menu choice. Please enter 1, 2, or 3.")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (EOFError, KeyboardInterrupt):
+        print("\nGoodbye!")

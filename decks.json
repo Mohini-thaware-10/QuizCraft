@@ -1,0 +1,76 @@
+[
+    {
+        "name": "Python",
+        "questions": [
+            {
+                "text": "Which keyword defines a function in Python?",
+                "answer": "def"
+            },
+            {
+                "text": "Which data type is created by the value 42?",
+                "answer": "B",
+                "choices": [
+                    "str",
+                    "int",
+                    "list",
+                    "bool"
+                ]
+            },
+            {
+                "text": "Which function displays output on the screen?",
+                "answer": "print"
+            },
+            {
+                "text": "Which list method adds one item to the end of a list?",
+                "answer": "A",
+                "choices": [
+                    "append",
+                    "pop",
+                    "sort",
+                    "remove"
+                ]
+            },
+            {
+                "text": "What symbol starts a comment in Python?",
+                "answer": "#"
+            }
+        ]
+    },
+    {
+        "name": "DSA",
+        "questions": [
+            {
+                "text": "What is the time complexity of binary search on a sorted array?",
+                "answer": "O(log n)"
+            },
+            {
+                "text": "Which data structure follows the LIFO rule?",
+                "answer": "B",
+                "choices": [
+                    "Queue",
+                    "Stack",
+                    "Heap",
+                    "Deque"
+                ]
+            },
+            {
+                "text": "Which tree traversal visits the root before its left and right subtrees?",
+                "answer": "preorder"
+            },
+            {
+                "text": "Which data structure follows the FIFO rule?",
+                "answer": "B",
+                "choices": [
+                    "Stack",
+                    "Queue",
+                    "Tree",
+                    "Graph"
+                ]
+            },
+            {
+                "text": "What is the index of the first element in a zero-based array?",
+                "answer": "0"
+            }
+        ]
+    }
+]
