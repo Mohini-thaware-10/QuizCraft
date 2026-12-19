@@ -1,0 +1,152 @@
+﻿{% extends "base.html" %}
+{% block title %}Your Results — QuizCraft{% endblock %}
+{% block content %}
+<div class="container page-top">
+  <div class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ url_for('index') }}">Home</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      <span>Results</span>
+    </nav>
+    <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Quiz complete</p>
+    <h1 class="page-title">Your results</h1>
+    <p class="page-lead">A clear snapshot of how you did. Every attempt is a step forward.</p>
+  </div>
+
+  {% set pct = result.percentage %}
+  {% set radius = 86 %}
+  {% set circumference = 2 * 3.14159 * radius %}
+  {% set offset = circumference - (pct / 100 * circumference) %}
+  <div class="results-hero">
+    <section class="score-card" aria-label="Score summary">
+      <div class="score-ring-wrap">
+        <svg class="score-ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="score-ring-bg" cx="100" cy="100" r="{{ radius }}"></circle>
+          <circle class="score-ring-fg" cx="100" cy="100" r="{{ radius }}" stroke-dasharray="{{ circumference }}" stroke-dashoffset="{{ offset }}"></circle>
+        </svg>
+        <div class="score-ring-inner">
+          <p class="score-percent">{{ pct|round|int }}<span class="score-percent-suffix">%</span></p>
+          <p class="score-percent-label">Score</p>
+        </div>
+      </div>
+
+      {% if pct == 100 %}
+        <h2 class="score-message">Perfect score</h2>
+        <p class="score-sub">Beautiful work, {{ result.player_name }}. You answered every question correctly.</p>
+      {% elif pct >= 80 %}
+        <h2 class="score-message">Excellent work</h2>
+        <p class="score-sub">You have a strong grasp of this material. Keep the momentum going.</p>
+      {% elif pct >= 50 %}
+        <h2 class="score-message">Good progress</h2>
+        <p class="score-sub">A solid effort. A quick review of the missed questions will make it stick.</p>
+      {% else %}
+        <h2 class="score-message">A good starting point</h2>
+        <p class="score-sub">Every expert was once a beginner. Review the answers below and try again.</p>
+      {% endif %}
+    </section>
+
+    <section class="results-summary-card" aria-label="Result details">
+      <div class="summary-header">
+        <p class="summary-eyebrow">Session summary</p>
+        <h2 class="summary-title">{{ result.deck_name }}</h2>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-label">Player</span>
+          <p class="summary-value">{{ result.player_name }}</p>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Deck</span>
+          <p class="summary-value">{{ result.deck_name }}</p>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Score</span>
+          <p class="summary-value">{{ result.score }} / {{ result.total }}</p>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Percentage</span>
+          <p class="summary-value {% if pct >= 80 %}good{% elif pct < 50 %}warn{% endif %}">{{ result.percentage }}%</p>
+        </div>
+      </div>
+
+      {% if result.saved %}
+      <div class="saved-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <span>Your result was saved to your progress.</span>
+      </div>
+      {% else %}
+      <div class="saved-banner error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+        <span>Quiz finished, but the result could not be saved.</span>
+      </div>
+      {% endif %}
+
+      <div class="results-actions">
+        <a class="btn btn-primary" href="{{ url_for('index') }}">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+          Back to home
+        </a>
+        <a class="btn btn-outline" href="{{ url_for('stats', player_name=result.player_name) }}">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          View statistics
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <section class="review-section" aria-labelledby="review-heading">
+    <div class="review-header">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Review</p>
+        <h2 class="review-title" id="review-heading">Answer review</h2>
+        {% if result.incorrect %}
+          <p class="muted">A look at the questions you missed — a helpful place to focus next time.</p>
+        {% else %}
+          <p class="muted">You answered everything correctly. Nothing to review this time.</p>
+        {% endif %}
+      </div>
+      {% if result.incorrect %}
+      <span class="pill pill-neutral">{{ result.incorrect|length }} to review</span>
+      {% endif %}
+    </div>
+
+    {% if result.incorrect %}
+      <div class="review-list">
+        {% for item in result.incorrect %}
+        <article class="review-card">
+          <div class="review-card-top">
+            <span class="review-num" aria-hidden="true">{{ loop.index }}</span>
+            <h3 class="review-question">{{ item.text }}</h3>
+          </div>
+          <div class="review-answers">
+            <div class="review-answer is-wrong">
+              <p class="review-answer-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+                Your answer
+              </p>
+              <p class="review-answer-value">{{ item.your_answer }}</p>
+            </div>
+            <div class="review-answer is-correct">
+              <p class="review-answer-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                Correct answer
+              </p>
+              <p class="review-answer-value">{{ item.correct_answer }}</p>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-review">
+        <div class="empty-review-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <h3>Nothing to review</h3>
+        <p>Perfect work. You can try another deck or challenge yourself with an online quiz.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

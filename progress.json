@@ -2,11 +2,11 @@
     "players": {
         "Mohini": {
             "Python": {
-                "attempts": 2,
+                "attempts": 3,
                 "best_score": 5,
                 "best_total": 5,
                 "best_percentage": 100.0,
-                "last_played": "2026-12-18T23:10:43.271064"
+                "last_played": "2026-12-19T15:03:19.239038"
             },
             "DSA": {
                 "attempts": 1,
@@ -14,6 +14,20 @@
                 "best_total": 5,
                 "best_percentage": 80.0,
                 "last_played": "2026-12-18T23:11:55.263564"
+            },
+            "Online Quiz (Medium)": {
+                "attempts": 3,
+                "best_score": 5,
+                "best_total": 5,
+                "best_percentage": 100.0,
+                "last_played": "2026-12-19T15:03:59.880129"
+            },
+            "Online Quiz (Easy)": {
+                "attempts": 1,
+                "best_score": 0,
+                "best_total": 0,
+                "best_percentage": 0.0,
+                "last_played": "2026-12-19T14:44:57.791072"
             }
         },
         "mohini": {

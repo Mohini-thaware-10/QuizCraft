@@ -1,0 +1,90 @@
+﻿{% extends "base.html" %}
+{% block title %}Question {{ question_number }} of {{ total }} — QuizCraft{% endblock %}
+{% block content %}
+<div class="container page-top">
+  <div class="quiz-shell">
+    <div class="quiz-top">
+      <div>
+        <p class="quiz-meta-label">{% if state.mode == 'online' %}Online quiz{% else %}Local deck{% endif %}</p>
+        <h1 class="quiz-deck-name">{{ state.deck_name }}</h1>
+        <p class="quiz-player">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>{{ state.player_name }}</span>
+        </p>
+      </div>
+      <div class="quiz-counter" aria-label="Question progress">
+        <span class="quiz-counter-label">Progress</span>
+        <p class="quiz-counter-value">Question {{ question_number }} <span>of {{ total }}</span></p>
+      </div>
+    </div>
+
+    <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuenow="{{ question_number }}" aria-valuemin="1" aria-valuemax="{{ total }}">
+      <div class="progress-fill" style="width: {{ (((question_number - 1) / total) * 100) if total else 0 }}%;"></div>
+    </div>
+
+    <section class="question-card" aria-labelledby="question-text">
+      <div class="question-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        <span>Question {{ question_number }} of {{ total }}</span>
+      </div>
+
+      <h2 class="question-text" id="question-text">{{ question.text }}</h2>
+
+      {% if error %}
+      <div class="alert alert-error" role="alert">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+        <div><span class="alert-title">Answer required</span>{{ error }}</div>
+      </div>
+      {% endif %}
+
+      <form method="post" action="{{ form_action }}" class="form-stack">
+        <input type="hidden" name="action" value="answer">
+
+        {% if question.choices %}
+          <div class="answer-group">
+            <span class="answer-label" id="choices-label">Choose one answer</span>
+            <div class="choices" role="radiogroup" aria-labelledby="choices-label">
+              {% set letters = ['A', 'B', 'C', 'D'] %}
+              {% for choice in question.choices %}
+                {% set letter = letters[loop.index0] %}
+                <label class="choice-card" for="choice-{{ letter }}">
+                  <input type="radio" name="answer" id="choice-{{ letter }}" value="{{ letter }}" required>
+                  <span class="choice-card-body">
+                    <span class="choice-indicator" aria-hidden="true">{{ letter }}</span>
+                    <span class="choice-text">{{ choice }}</span>
+                    <span class="choice-check" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <div class="answer-group">
+            <label class="answer-label" for="answer-input">Your answer</label>
+            <div class="text-answer-wrap">
+              <input class="input input-lg" type="text" id="answer-input" name="answer" placeholder="Type your answer here" autocomplete="off" required>
+            </div>
+            <p class="field-hint" style="margin-top:10px;">Spelling and spacing are handled gently &mdash; just answer in your own words.</p>
+          </div>
+        {% endif %}
+
+        <div class="quiz-actions">
+          <a class="btn btn-ghost" href="{{ url_for('index') }}">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            Quit quiz
+          </a>
+          <div class="quiz-actions-right">
+            <span class="keyboard-hint">Select an answer to continue</span>
+            <button class="btn btn-primary" type="submit">
+              {% if question_number == total %}Finish quiz{% else %}Next question{% endif %}
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,229 @@
+﻿{% extends "base.html" %}
+{% block title %}Statistics — QuizCraft{% endblock %}
+{% block content %}
+<div class="container page-top">
+  <div class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ url_for('index') }}">Home</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      <span>Statistics</span>
+    </nav>
+    <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Your progress</p>
+    <h1 class="page-title">Statistics</h1>
+    <p class="page-lead">A clear view of your learning journey. See your attempts, best scores, and how you’re improving over time.</p>
+  </div>
+
+  <section class="stats-lookup" aria-label="Player lookup">
+    <div class="stats-lookup-card">
+      <div class="stats-lookup-copy">
+        <h2>Find your progress</h2>
+        <p>Enter your player name to view your personal dashboard.</p>
+      </div>
+      <form method="get" class="stats-form">
+        <div class="field">
+          <label class="field-label" for="player_name">Player name</label>
+          <input class="input" type="text" id="player_name" name="player_name" value="{{ player_name }}" placeholder="Enter your name" maxlength="40" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Show statistics</button>
+      </form>
+    </div>
+  </section>
+
+  {% if player_name %}
+    <div class="section-heading" style="margin-top: 10px; margin-bottom: 24px;">
+      <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Dashboard</p>
+      <h2 class="section-title section-title-sm">Progress for {{ player_name }}</h2>
+      <p class="section-lead">Your performance across all local decks.</p>
+    </div>
+
+    <div class="stats-overview">
+      <article class="stat-card">
+        <div class="stat-card-top">
+          <p class="stat-card-label">Total attempts</p>
+          <div class="stat-card-icon lavender" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6"/><path d="M6 20V10"/><path d="M18 20V4"/></svg>
+          </div>
+        </div>
+        <p class="stat-card-value">{{ summary.total_attempts }}</p>
+        <p class="stat-card-note">Across all decks</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-card-top">
+          <p class="stat-card-label">Best score</p>
+          <div class="stat-card-icon butter" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          </div>
+        </div>
+        <p class="stat-card-value">{{ summary.best_percentage }}%</p>
+        <p class="stat-card-note">Your highest percentage</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-card-top">
+          <p class="stat-card-label">Average best</p>
+          <div class="stat-card-icon sage" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          </div>
+        </div>
+        <p class="stat-card-value">{{ summary.average_percentage }}%</p>
+        <p class="stat-card-note">Average across played decks</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-card-top">
+          <p class="stat-card-label">Decks played</p>
+          <div class="stat-card-icon clay" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+        </div>
+        <p class="stat-card-value">{{ summary.decks_played }} <span style="font-size:1rem; color:#7A756E; font-family:var(--sans); font-weight:500;">/ {{ decks|length }}</span></p>
+        <p class="stat-card-note">Decks with at least one attempt</p>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel" aria-labelledby="perf-heading">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title" id="perf-heading">Performance by deck</h3>
+            <p class="panel-sub">Your best percentage for each deck.</p>
+          </div>
+        </div>
+
+        {% if rows %}
+        <div class="chart-list">
+          {% for row in rows %}
+          <div class="chart-row">
+            <div class="chart-row-top">
+              <span class="chart-name">{{ row.deck_name }}</span>
+              <span class="chart-meta">{% if row.attempts > 0 %}{{ row.best_percentage }}% best{% else %}Not attempted{% endif %}</span>
+            </div>
+            <div class="chart-track" role="meter" aria-label="{{ row.deck_name }} best percentage" aria-valuenow="{{ row.best_percentage }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="chart-fill {% if row.best_percentage >= 80 %}sage{% elif row.best_percentage >= 50 %}{% else %}gold{% endif %}" style="width: {{ row.best_percentage }}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">No deck data available.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel" aria-labelledby="breakdown-heading">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title" id="breakdown-heading">Overall snapshot</h3>
+            <p class="panel-sub">How your attempts are distributed.</p>
+          </div>
+        </div>
+
+        {% set total = summary.total_attempts %}
+        {% set played = summary.decks_played %}
+        {% set unplayed = (decks|length) - played %}
+        <div class="breakdown">
+          <div class="donut-wrap">
+            <svg class="donut" viewBox="0 0 120 120" aria-hidden="true">
+              {% set r = 48 %}
+              {% set c = 2 * 3.14159 * r %}
+              {% set played_pct = (played / (decks|length) * 100) if decks|length > 0 else 0 %}
+              {% set played_dash = (played_pct / 100) * c %}
+              <circle class="donut-bg" cx="60" cy="60" r="{{ r }}"></circle>
+              <circle class="donut-fg" cx="60" cy="60" r="{{ r }}" stroke-dasharray="{{ played_dash }} {{ c - played_dash }}" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="donut-center">
+              <p class="donut-value">{{ played }}</p>
+              <p class="donut-label">of {{ decks|length }} decks</p>
+            </div>
+          </div>
+
+          <div class="breakdown-list">
+            <div class="breakdown-item">
+              <span class="breakdown-name"><span class="legend-dot lavender" aria-hidden="true"></span>Decks played</span>
+              <span class="breakdown-val">{{ played }}</span>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-name"><span class="legend-dot cream" aria-hidden="true"></span>Not attempted yet</span>
+              <span class="breakdown-val">{{ unplayed if unplayed >= 0 else 0 }}</span>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-name"><span class="legend-dot butter" aria-hidden="true"></span>Total attempts</span>
+              <span class="breakdown-val">{{ total }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel table-panel" aria-labelledby="table-heading">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title" id="table-heading">Deck details</h3>
+          <p class="panel-sub">A complete breakdown of your saved results.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Deck</th>
+              <th scope="col">Attempts</th>
+              <th scope="col">Best score</th>
+              <th scope="col">Best percentage</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td class="td-deck" data-label="Deck">{{ row.deck_name }}</td>
+              <td class="td-muted" data-label="Attempts">{{ row.attempts }}</td>
+              <td data-label="Best score">
+                {% if row.best_total > 0 %}
+                  {{ row.best_score }} / {{ row.best_total }}
+                {% else %}
+                  <span class="td-muted">&mdash;</span>
+                {% endif %}
+              </td>
+              <td data-label="Best percentage">
+                {% if row.attempts > 0 %}
+                  {{ row.best_percentage }}%
+                {% else %}
+                  <span class="td-muted">&mdash;</span>
+                {% endif %}
+              </td>
+              <td data-label="Status">
+                {% if row.attempts == 0 %}
+                  <span class="pill pill-neutral">Not started</span>
+                {% elif row.best_percentage >= 80 %}
+                  <span class="pill pill-sage">Strong</span>
+                {% elif row.best_percentage >= 50 %}
+                  <span class="pill pill-lavender">On track</span>
+                {% else %}
+                  <span class="pill pill-gold">Keep practicing</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  {% else %}
+    <section class="panel" style="margin-top: 10px;">
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </div>
+        <h3>Your dashboard is waiting</h3>
+        <p>Enter your player name above to see your quiz history, best scores, and progress across decks.</p>
+        <div class="empty-state-actions">
+          <a class="btn btn-primary" href="{{ url_for('index') }}#decks">Start a quiz</a>
+          <a class="btn btn-outline" href="{{ url_for('online') }}">Try online quiz</a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

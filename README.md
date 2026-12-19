@@ -1,160 +1,121 @@
 ﻿# QuizCraft
 
-QuizCraft is a beginner-friendly terminal quiz game built in Python. It includes local JSON decks, saved player progress, and an optional online quiz mode powered by the Open Trivia Database.
+QuizCraft is a beginner-friendly Python quiz app with both a terminal mode and a Flask web mode. It reuses the same quiz logic, local decks, Open Trivia Database integration, and JSON progress storage.
 
 ## Features
 
-- Two ready-to-play local decks: Python and DSA
-- At least five questions in each deck
-- Typed answers and multiple-choice questions
-- Typed answers ignore letter case and extra spaces
-- Multiple-choice answers use A, B, C, or D
-- Questions are shuffled at the start of every quiz
-- Invalid menu choices, deck choices, empty names, and invalid MCQ options are handled
-- Progress is saved separately for every player
-- Statistics are available after closing and reopening the program
-- Each deck shows number of attempts, best score, and best score percentage
-- Online quiz mode fetches multiple-choice questions from OpenTDB
-- Online mode supports Easy, Medium, and Hard difficulty
-- If the API is unavailable, the app shows a friendly message and returns to the menu
-- After a successful online quiz, you can save the fetched questions as a local deck
+- Local quiz decks loaded from `decks.json`
+- Multiple-choice (A–D) and typed-answer questions
+- Case/spacing-insensitive answer checking
+- Shuffled questions each quiz run
+- Online quiz mode using Open Trivia Database (amount 5–10, easy/medium/hard)
+- Graceful API error handling (no crash when offline/API fails)
+- Player progress saved to `progress.json` (attempts, best score, best percentage)
+- Terminal app (Week 1–3) still works
+- Flask web app with session-based quiz flow
+- Statistics page for saved player progress
+- Pytest test suite (no real network calls)
 
-## Technologies Used
+## Technologies
 
 - Python 3
-- `requests` for API calls
-- `json` for reading decks and saving progress
-- `html` for decoding HTML entities from API questions
-- `datetime` for recording the date and time of each quiz
-- `random` for shuffling questions and answer choices
+- Flask + Jinja2
+- HTML / CSS
+- requests (OpenTDB API)
+- pytest
+- JSON file storage
 
 ## Project Structure
 
-```
+```text
 QuizCraft/
-├── main.py
-├── models.py
-├── storage.py
-├── api.py
-├── decks.json
-├── progress.json
-├── requirements.txt
-├── questions.txt
-└── README.md
+├── app.py              # Flask web application (routes, session quiz flow)
+├── main.py             # Terminal application (Week 1-3)
+├── api.py              # Open Trivia Database fetch/convert logic
+├── models.py           # Question, Deck, QuizSession classes
+├── storage.py          # Load/save decks and player progress (JSON)
+├── decks.json          # Local quiz decks
+├── progress.json       # Saved player progress
+├── questions.txt       # Week 1 reference file
+├── requirements.txt    # Python dependencies
+├── README.md
+├── templates/
+│   ├── base.html
+│   ├── index.html
+│   ├── start_local.html
+│   ├── online_setup.html
+│   ├── play.html
+│   ├── results.html
+│   └── stats.html
+├── static/
+│   └── style.css
+└── tests/
+    ├── test_models.py
+    └── test_app.py
 ```
-
-File details:
-
-- `main.py`: starts the program, shows the menu, runs local and online quizzes, and displays statistics.
-- `models.py`: contains the `Question`, `Deck`, and `QuizSession` classes.
-- `storage.py`: loads/saves decks and player progress.
-- `api.py`: fetches and converts Open Trivia Database questions into `Question` objects.
-- `decks.json`: stores local decks (and any saved online decks).
-- `progress.json`: stores saved player progress. It is created automatically if missing.
-- `requirements.txt`: Python dependencies (`requests`).
-- `questions.txt`: the Week 1 question file, kept for reference.
-- `README.md`: project documentation.
 
 ## Installation
 
-1. Make sure Python 3 is installed.
-2. Open a terminal inside the `QuizCraft` folder.
-3. Install dependencies:
-
-```
+```bash
 python -m pip install -r requirements.txt
 ```
 
-If your system uses `python3`, run:
+## How to Run (Terminal App)
 
-```
-python3 -m pip install -r requirements.txt
-```
-
-## How to Run
-
-Open a terminal inside the `QuizCraft` folder and run:
-
-```
+```bash
 python main.py
 ```
 
-If your system uses `python3`, run:
+## How to Run (Flask Web App)
 
-```
-python3 main.py
-```
-
-## How to Play (Local Decks)
-
-1. Enter your player name.
-2. Choose `1. Choose deck and play quiz`.
-3. Pick a local deck (Python or DSA).
-4. Answer each question.
-5. Your result is saved to `progress.json`.
-
-## How to Play Online
-
-1. Enter your player name.
-2. Choose `2. Play online quiz`.
-3. Enter the number of questions (5 to 10).
-4. Choose a difficulty:
-   - Easy
-   - Medium
-   - Hard
-5. QuizCraft fetches questions from OpenTDB (`https://opentdb.com/api.php`) and runs them with the same quiz engine.
-6. Your result is saved to `progress.json`.
-
-### Save Online Questions as a Deck
-
-After a successful online quiz, QuizCraft asks:
-
-```
-Would you like to save these questions as a new deck? (y/n)
+```bash
+flask --app app run
 ```
 
-If you choose `y`:
-- Enter a deck name.
-- The questions are saved into `decks.json` in the same format as existing local decks.
-- The new deck appears in the local deck list next time you play (and immediately in the current session).
+Then open `http://127.0.0.1:5000` in your browser.
 
-## Offline / API Error Fallback
+Optional (Windows PowerShell) secret key for local dev:
 
-If there is no internet connection, the API times out, returns an error, or returns unexpected data:
-- QuizCraft shows a clear, friendly message.
-- The app does not crash.
-- You are returned to the main menu so you can play local decks.
-
-## Progress Format
-
-Progress is stored under a `players` section. Each player has separate statistics for each deck:
-
-```
-{
-    "players": {
-        "Aisha": {
-            "Python": {
-                "attempts": 2,
-                "best_score": 5,
-                "best_total": 5,
-                "best_percentage": 100.0,
-                "last_played": "2026-12-18T12:30:45.123456"
-            }
-        }
-    }
-}
+```powershell
+$env:QUIZCRAFT_SECRET_KEY="your-local-secret"
+flask --app app run
 ```
 
-## Basic Testing Checklist
+If not set, the app uses a safe local development fallback key.
 
-You can confirm the main features by trying these steps:
+## How to Run Tests
 
-1. Start the program and leave the player name empty; it should ask again.
-2. Enter an invalid menu choice such as `9`; it should ask again.
-3. Play a local deck and answer typed questions with extra spaces and different letter case.
-4. Answer MCQs with A, B, C, and D; enter an invalid option such as `E` first to see the retry message.
-5. Play an online quiz (5 or 10 questions) on Easy/Medium/Hard (requires internet).
-6. After an online quiz, choose to save the deck and confirm it appears in option 1.
-7. Disconnect internet (or simulate a timeout) and try Online Quiz; the app should show a friendly message and not crash.
-8. Quit and restart the program with the same name; statistics should still be there.
-9. Restart with a different name; that player should start with zero attempts.
+```bash
+python -m pytest -v
+```
+
+## Web App Routes
+
+- `/` - Home page (local decks + online quiz + stats links)
+- `/play/<deck>` - Play a local deck (one question at a time)
+- `/online` - Start/play an online quiz
+- `/results` - Quiz results (shown after completion)
+- `/stats` - Player statistics (query by player name)
+
+Example routes:
+
+- `http://127.0.0.1:5000/`
+- `http://127.0.0.1:5000/play/Python`
+- `http://127.0.0.1:5000/online`
+- `http://127.0.0.1:5000/stats?player_name=Alice`
+
+## Notes
+
+- Quiz state is stored in Flask session (current question, score, answers).
+- Answers are submitted via POST and redirected (PRG pattern) to prevent double-submit on refresh.
+- Completed quiz results are saved using the existing `storage.py` progress format.
+- Online quiz API calls are mocked in tests (no real network calls during pytest).
+
+## Screenshots
+
+Add screenshots here (optional):
+
+- `screenshots/home.png`
+- `screenshots/quiz.png`
+- `screenshots/results.png`
+- `screenshots/stats.png`

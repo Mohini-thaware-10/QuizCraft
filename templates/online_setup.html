@@ -1,0 +1,135 @@
+﻿{% extends "base.html" %}
+{% block title %}Online Quiz — QuizCraft{% endblock %}
+{% block content %}
+<div class="container page-top">
+  <div class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ url_for('index') }}">Home</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      <span>Online Quiz</span>
+    </nav>
+    <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Live questions</p>
+    <h1 class="page-title">Online Quiz</h1>
+    <p class="page-lead">Discover something new. Pull fresh multiple-choice questions from Open Trivia Database and tailor the challenge to your mood.</p>
+  </div>
+
+  <div class="setup-layout">
+    <div class="form-panel">
+      <div class="form-panel-header">
+        <h2 class="form-panel-title">Configure your session</h2>
+        <p class="form-panel-desc">Choose how many questions you want and the difficulty that feels right.</p>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-error" role="alert">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+        <div>
+          <span class="alert-title">We couldn't start the quiz</span>
+          {{ error }}
+        </div>
+      </div>
+      {% endif %}
+
+      <form method="post" class="form-stack">
+        <input type="hidden" name="action" value="start">
+
+        <div class="field">
+          <label class="field-label" for="player_name">Player name</label>
+          <input class="input" type="text" id="player_name" name="player_name" value="{{ player_name }}" placeholder="Enter your name" maxlength="40" required autocomplete="name">
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="amount-label">Number of questions</span>
+          <p class="field-hint">Pick between 5 and 10 questions.</p>
+          <div class="amount-group" role="radiogroup" aria-labelledby="amount-label">
+            {% for n in range(5, 11) %}
+            <div class="amount-option">
+              <input type="radio" name="amount" id="amount-{{ n }}" value="{{ n }}" {% if n == 5 %}checked{% endif %}>
+              <label for="amount-{{ n }}">{{ n }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="difficulty-label">Difficulty</span>
+          <p class="field-hint">Select the level that suits you best.</p>
+          <div class="option-cards" role="radiogroup" aria-labelledby="difficulty-label">
+            <div class="option-card">
+              <input type="radio" name="difficulty" id="diff-easy" value="easy" checked>
+              <label class="option-card-label" for="diff-easy">
+                <span class="option-card-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span class="option-card-name">Easy</span>
+                <span class="option-card-desc">A gentle warm-up to build confidence.</span>
+              </label>
+            </div>
+            <div class="option-card">
+              <input type="radio" name="difficulty" id="diff-medium" value="medium">
+              <label class="option-card-label" for="diff-medium">
+                <span class="option-card-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span class="option-card-name">Medium</span>
+                <span class="option-card-desc">A balanced challenge for steady growth.</span>
+              </label>
+            </div>
+            <div class="option-card">
+              <input type="radio" name="difficulty" id="diff-hard" value="hard">
+              <label class="option-card-label" for="diff-hard">
+                <span class="option-card-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span class="option-card-name">Hard</span>
+                <span class="option-card-desc">For when you want to really stretch.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions form-actions-split">
+          <a class="btn btn-ghost" href="{{ url_for('index') }}">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Back home
+          </a>
+          <button class="btn btn-primary" type="submit">
+            Start online quiz
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="setup-aside">
+      <div class="info-card">
+        <h3 class="info-card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>
+          How it works
+        </h3>
+        <ul class="info-list">
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Questions are fetched live from the <strong>Open Trivia Database</strong>.</span>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Every session is a fresh mix of multiple-choice questions.</span>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Your result is saved so you can track progress over time.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3 class="info-card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V7l-8-4-8 4v5c0 6 8 10 8 10Z"/></svg>
+          Good to know
+        </h3>
+        <ul class="info-list">
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <span>Needs an internet connection. If the service is unavailable, you'll see a friendly message and can try again.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
